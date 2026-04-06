@@ -1,9 +1,23 @@
 import { Link } from "react-router-dom";
 import { Star, MapPin, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/CartContext";
 import type { Product } from "@/data/products";
 
-const ProductCard = ({ product }: { product: Product }) => {
+const ProductCard = ({ product }: { product: any }) => {
+  const { addToCart } = useCart();
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      unit: product.unit,
+      image_url: product.image,
+      farmer_id: product.farmer_id
+    }, 1);
+  };
   return (
     <Link to={`/product/${product.id}`} className="block group">
       <div className="bg-card rounded-xl overflow-hidden border border-border hover:border-primary/30 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
@@ -55,11 +69,11 @@ const ProductCard = ({ product }: { product: Product }) => {
               variant="hero"
               size="sm"
               disabled={!product.inStock}
-              className="gap-1.5"
-              onClick={(e) => e.preventDefault()}
+              className="gap-1.5 rounded-full"
+              onClick={handleAddToCart}
             >
               <ShoppingCart className="w-4 h-4" />
-              Order
+              Add to Cart
             </Button>
           </div>
         </div>

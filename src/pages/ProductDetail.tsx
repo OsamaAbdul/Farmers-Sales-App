@@ -2,11 +2,14 @@ import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { products } from "@/data/products";
+import { useToast } from "@/hooks/use-toast";
+import { useAllProducts } from "@/hooks/useProducts";
+import { useOrderMutations } from "@/hooks/useOrders";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import {
   Star,
   MapPin,
@@ -25,12 +28,30 @@ const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const product = products.find((p) => p.id === id);
+  const { user } = useAuth();
+  const { addToCart } = useCart();
+  const { data: products, isLoading } = useAllProducts();
+  const { createOrder } = useOrderMutations();
+
+  const productData = products?.find((p) => p.id === id);
+  const product: any = productData ? {
+    ...productData,
+    image: productData.image_url,
+    farmer: (productData as any).farmer?.full_name || "Unknown Farmer",
+    location: productData.location || (productData as any).farmer?.location || "Unknown Location",
+    farmerRating: (productData as any).farmer_rating || 4.5,
+    farmerProducts: (productData as any).farmer_products || 1,
+    farmerSince: (productData as any).farmer_since || "2023",
+  } : null;
 
   const [quantity, setQuantity] = useState(1);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
 
   if (!product) {
     return (
@@ -45,15 +66,40 @@ const ProductDetail = () => {
     );
   }
 
-  const minOrder = product.minOrder;
+  const minOrder = product.min_order || 1;
   const total = product.price * quantity;
 
-  const handleOrder = (e: React.FormEvent) => {
+  const handleOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Order placed! 🎉",
-      description: `Your order for ${quantity} ${product.unit}(s) of ${product.name} has been submitted.`,
-    });
+    if (!user) {
+      toast({
+        title: "Login required",
+        description: "Please login to place an order.",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
+
+    try {
+      await createOrder.mutateAsync({
+        buyer_id: user.id,
+        total_amount: total,
+        delivery_address: deliveryAddress,
+        phone: phone,
+        notes: note,
+        items: [
+          {
+            product_id: product.id,
+            quantity: quantity,
+            unit_price: product.price,
+          },
+        ],
+      });
+      navigate("/marketplace");
+    } catch (error) {
+      // Error handled by mutation
+    }
   };
 
   return (
@@ -80,7 +126,7 @@ const ProductDetail = () => {
                   alt={product.name}
                   className="w-full h-full object-cover"
                 />
-                {!product.inStock && (
+                {!product.in_stock && (
                   <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
                     <span className="bg-destructive text-destructive-foreground px-6 py-2 rounded-full text-lg font-semibold">
                       Out of Stock
@@ -223,16 +269,35 @@ const ProductDetail = () => {
                       ₦{total.toLocaleString()}
                     </span>
                   </div>
-                  <Button
-                    type="submit"
-                    variant="hero"
-                    size="lg"
-                    className="w-full gap-2"
-                    disabled={!product.inStock}
-                  >
-                    <ShoppingCart className="w-5 h-5" />
-                    {product.inStock ? "Place Order" : "Out of Stock"}
-                  </Button>
+                  <div className="flex gap-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="flex-1 gap-2 rounded-full border-primary text-primary hover:bg-primary/5"
+                      onClick={() => addToCart({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        unit: product.unit,
+                        image_url: product.image,
+                        farmer_id: product.farmer_id
+                      }, quantity)}
+                    >
+                      <ShoppingCart className="w-5 h-5" />
+                      Add to Cart
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="hero"
+                      size="lg"
+                      className="flex-1 gap-2 rounded-full shadow-lg shadow-primary/20"
+                      disabled={!product.in_stock}
+                    >
+                      <ShoppingCart className="w-5 h-5" />
+                      {product.in_stock ? "Buy Now" : "Out of Stock"}
+                    </Button>
+                  </div>
                 </div>
               </form>
             </div>

@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import heroProduce from "@/assets/hero-produce.jpg";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
+
   return (
     <section className="relative pt-24 pb-16 lg:pt-32 lg:pb-24 overflow-hidden bg-background">
       <div className="container mx-auto px-4">
@@ -16,10 +19,20 @@ const HeroSection = () => {
               herbicides, fertilizers, grants and machineries for easy farming experience.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Button variant="hero" size="lg" className="text-base px-8 py-6">
+              <Button 
+                variant="hero" 
+                size="lg" 
+                className="text-base px-8 py-6"
+                onClick={() => navigate("/auth")}
+              >
                 Start your Journey Now!!
               </Button>
-              <Button variant="hero-outline" size="lg" className="text-base px-8 py-6">
+              <Button 
+                variant="hero-outline" 
+                size="lg" 
+                className="text-base px-8 py-6"
+                onClick={() => navigate("/marketplace")}
+              >
                 Explore Marketplace
               </Button>
             </div>

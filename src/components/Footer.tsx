@@ -1,4 +1,15 @@
+import { useState } from "react";
+import { 
+  PrivacyPolicyModal, 
+  TermsOfServiceModal, 
+  CookiePolicyModal, 
+  LegalComplianceModal 
+} from "./LegalModals";
+
 const Footer = () => {
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+
+  const closeModal = () => setActiveModal(null);
   return (
     <footer className="bg-foreground text-background py-16">
       <div className="container mx-auto px-4">
@@ -36,11 +47,37 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-heading font-bold text-lg mb-4">Legal</h4>
+            <h4 
+              className="font-heading font-bold text-lg mb-4 cursor-pointer hover:text-primary transition-colors"
+              onClick={() => setActiveModal("legal")}
+            >
+              Legal
+            </h4>
             <ul className="space-y-2 text-background/60 text-sm">
-              <li><a href="#" className="hover:text-background transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Cookie Policy</a></li>
+              <li>
+                <button 
+                  onClick={() => setActiveModal("privacy")}
+                  className="hover:text-background transition-colors bg-transparent border-none p-0"
+                >
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button 
+                  onClick={() => setActiveModal("terms")}
+                  className="hover:text-background transition-colors bg-transparent border-none p-0"
+                >
+                  Terms of Service
+                </button>
+              </li>
+              <li>
+                <button 
+                  onClick={() => setActiveModal("cookie")}
+                  className="hover:text-background transition-colors bg-transparent border-none p-0"
+                >
+                  Cookie Policy
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -49,6 +86,12 @@ const Footer = () => {
           © {new Date().getFullYear()} Farmer Sales App. All rights reserved.
         </div>
       </div>
+
+      {/* Legal Modals */}
+      <PrivacyPolicyModal isOpen={activeModal === "privacy"} onClose={closeModal} />
+      <TermsOfServiceModal isOpen={activeModal === "terms"} onClose={closeModal} />
+      <CookiePolicyModal isOpen={activeModal === "cookie"} onClose={closeModal} />
+      <LegalComplianceModal isOpen={activeModal === "legal"} onClose={closeModal} />
     </footer>
   );
 };

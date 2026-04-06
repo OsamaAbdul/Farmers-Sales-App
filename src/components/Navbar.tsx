@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, User } from "lucide-react";
+import { Menu, X, LogOut, User, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,7 @@ import {
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, profile, userRole, signOut } = useAuth();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -40,10 +42,24 @@ const Navbar = () => {
           <a href="/#features" className="text-muted-foreground hover:text-foreground font-medium transition-colors">Features</a>
           <Link to="/marketplace" className="text-muted-foreground hover:text-foreground font-medium transition-colors">Marketplace</Link>
           <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground font-medium transition-colors">How It Works</a>
-          <a href="/#grants" className="text-muted-foreground hover:text-foreground font-medium transition-colors">Grants</a>
+          <Link to="/grants" className="text-muted-foreground hover:text-foreground font-medium transition-colors">Grants</Link>
         </div>
 
         <div className="hidden md:flex items-center gap-3">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="relative"
+            onClick={() => navigate("/cart")}
+          >
+            <ShoppingCart className="w-5 h-5" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full border-2 border-background animate-in zoom-in duration-300">
+                {cartCount}
+              </span>
+            )}
+          </Button>
+
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -58,6 +74,11 @@ const Navbar = () => {
                 {roleBadge && (
                   <DropdownMenuItem disabled className="text-xs text-muted-foreground">
                     {roleBadge}
+                  </DropdownMenuItem>
+                )}
+                {user && (
+                  <DropdownMenuItem onClick={() => navigate("/dashboard")}>
+                    <User className="w-4 h-4 mr-2" /> Dashboard
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
@@ -87,7 +108,7 @@ const Navbar = () => {
           <a href="/#features" className="block text-muted-foreground hover:text-foreground font-medium py-2">Features</a>
           <Link to="/marketplace" className="block text-muted-foreground hover:text-foreground font-medium py-2">Marketplace</Link>
           <a href="/#how-it-works" className="block text-muted-foreground hover:text-foreground font-medium py-2">How It Works</a>
-          <a href="/#grants" className="block text-muted-foreground hover:text-foreground font-medium py-2">Grants</a>
+          <Link to="/grants" className="block text-muted-foreground hover:text-foreground font-medium py-2">Grants</Link>
           <div className="flex gap-3 pt-2">
             {user ? (
               <Button variant="ghost" size="sm" className="flex-1" onClick={handleSignOut}>

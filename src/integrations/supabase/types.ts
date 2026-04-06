@@ -65,6 +65,235 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          category: string
+          created_at: string
+          delivery_estimate: string | null
+          description: string | null
+          farmer_id: string
+          id: string
+          image_url: string | null
+          in_stock: boolean | null
+          location: string | null
+          min_order: number | null
+          name: string
+          price: number
+          rating: number | null
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          delivery_estimate?: string | null
+          description?: string | null
+          farmer_id: string
+          id?: string
+          image_url?: string | null
+          in_stock?: boolean | null
+          location?: string | null
+          min_order?: number | null
+          name: string
+          price: number
+          rating?: number | null
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          delivery_estimate?: string | null
+          description?: string | null
+          farmer_id?: string
+          id?: string
+          image_url?: string | null
+          in_stock?: boolean | null
+          location?: string | null
+          min_order?: number | null
+          name?: string
+          price?: number
+          rating?: number | null
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          }
+        ]
+      }
+      orders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          delivery_address: string
+          id: string
+          notes: string | null
+          phone: string
+          status: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          delivery_address: string
+          id?: string
+          notes?: string | null
+          phone: string
+          status?: string
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          delivery_address?: string
+          id?: string
+          notes?: string | null
+          phone?: string
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          }
+        ]
+      }
+      grant_applications: {
+        Row: {
+          grant_id: string
+          id: string
+          notes: string | null
+          status: string
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          grant_id: string
+          id?: string
+          notes?: string | null
+          status?: string
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          grant_id?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grant_applications_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "grants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grant_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          }
+        ]
+      }
+      grants: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          deadline: string
+          description: string
+          eligibility: string
+          id: string
+          provider: string
+          status: string
+          title: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          deadline: string
+          description: string
+          eligibility: string
+          id?: string
+          provider: string
+          status?: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          deadline?: string
+          description?: string
+          eligibility?: string
+          id?: string
+          provider?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          product_id: string | null
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          product_id?: string | null
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_id?: string | null
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
     }
     Views: {
       [_ in never]: never

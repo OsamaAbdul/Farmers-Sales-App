@@ -3,7 +3,8 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import { products, categories } from "@/data/products";
+import { categories } from "@/data/products";
+import { useAllProducts } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 
 type SortOption = "default" | "price-low" | "price-high" | "rating";
@@ -12,16 +13,22 @@ const Marketplace = () => {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [sort, setSort] = useState<SortOption>("default");
+  const { data: products, isLoading } = useAllProducts(activeCategory);
 
   const filtered = useMemo(() => {
-    let result = products.filter((p) => {
+    let result = products ? products.map((p: any) => ({
+      ...p,
+      image: p.image_url,
+      inStock: p.in_stock,
+      farmer: p.farmer?.full_name || "Unknown Farmer",
+      location: p.location || p.farmer?.location || "Unknown Location",
+    })).filter((p: any) => {
       const matchesSearch =
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         p.farmer.toLowerCase().includes(search.toLowerCase()) ||
         p.location.toLowerCase().includes(search.toLowerCase());
-      const matchesCategory = activeCategory === "All" || p.category === activeCategory;
-      return matchesSearch && matchesCategory;
-    });
+      return matchesSearch;
+    }) : [];
 
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
     else if (sort === "price-high") result.sort((a, b) => b.price - a.price);
@@ -94,7 +101,9 @@ const Marketplace = () => {
       {/* Product Grid */}
       <section className="py-10">
         <div className="container mx-auto px-4">
-          {filtered.length > 0 ? (
+          {isLoading ? (
+            <div className="text-center py-20 text-muted-foreground">Loading products...</div>
+          ) : filtered.length > 0 ? (
             <>
               <p className="text-sm text-muted-foreground mb-6">
                 Showing {filtered.length} product{filtered.length !== 1 ? "s" : ""}
